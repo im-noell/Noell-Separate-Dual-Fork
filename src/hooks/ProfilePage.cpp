@@ -10,34 +10,8 @@ class $modify(MyProfilePage, ProfilePage) {
         bool hasLoaded = false;
     };
 
-    void toggleShip(CCObject* sender) {
-        ProfilePage::toggleShip(sender);
-
-        auto ship = static_cast<SimplePlayer*>(static_cast<CCMenuItemSprite*>(sender)->getNormalImage());
-        auto GM = GameManager::get();
-
-        if (SDI_GET_VALUE(bool, "2pselected", false)) {
-            switch (sender->getTag()) {
-                case 1:
-                    ship->updatePlayerFrame(SDI_GET_VALUE(int64_t, "ship", 1), IconType::Ship);
-                    break;
-                case 8:
-                    ship->updatePlayerFrame(SDI_GET_VALUE(int64_t, "jetpack", 1), IconType::Jetpack);
-                    break;
-            }
-        } else {
-            switch (sender->getTag()) {
-                case 1:
-                    ship->updatePlayerFrame(GM->getPlayerShip(), IconType::Ship);
-                    break;
-                case 8:
-                    ship->updatePlayerFrame(GM->getPlayerJetpack(), IconType::Jetpack);
-                    break;
-            }
-        }
-    }
-
     SimplePlayer* getPlayer(CCNode* node) {
+        if (!node) return nullptr;
         return findFirstChildRecursive<SimplePlayer>(node, [](auto) { return true; });
     }
 
@@ -46,7 +20,7 @@ class $modify(MyProfilePage, ProfilePage) {
 
         auto menu = m_mainLayer->getChildByID("player-menu");
 
-        auto shipType = (IconType)menu->getChildByID("player-ship")->getTag();
+        if (!menu) return;
         auto cube = getPlayer(menu->getChildByID("player-icon"));
         auto ship = getPlayer(menu->getChildByID("player-ship"));
         auto ball = getPlayer(menu->getChildByID("player-ball"));
@@ -56,6 +30,11 @@ class $modify(MyProfilePage, ProfilePage) {
         auto spider = getPlayer(menu->getChildByID("player-spider"));
         auto swing = getPlayer(menu->getChildByID("player-swing"));
         auto jetpack = menu->getChildByID("player-jetpack") ? getPlayer(menu->getChildByID("player-jetpack")) : nullptr;
+
+        for (auto icon : {cube, ship, ball, ufo, wave, robot, spider, swing}) {
+            if (!icon) return;
+        }
+        auto shipType = (IconType)menu->getChildByID("player-ship")->getTag();
 
         if (static_cast<CCMenuItemToggler*>(sender)->isOn()) {
             SDI_SET_VALUE(bool, "2pselected", false);
@@ -80,7 +59,7 @@ class $modify(MyProfilePage, ProfilePage) {
                 jetpack->m_hasGlowOutline = GM->getPlayerGlow();
                 jetpack->updateColors();
             } else {
-                if (shipType == IconType::Ship) ship->updatePlayerFrame(GM->getPlayerShip(), IconType::Ship);
+                if (shipType != IconType::Jetpack) ship->updatePlayerFrame(GM->getPlayerShip(), IconType::Ship);
                 else ship->updatePlayerFrame(GM->getPlayerJetpack(), IconType::Jetpack);
             }
             ship->setColor(GM->colorForIdx(GM->getPlayerColor()));
@@ -153,7 +132,7 @@ class $modify(MyProfilePage, ProfilePage) {
                 jetpack->m_hasGlowOutline = SDI_GET_VALUE(bool, "glow", false);
                 jetpack->updateColors();
             } else {
-                if (shipType == IconType::Ship) ship->updatePlayerFrame(SDI_GET_VALUE(int64_t, "ship", 1), IconType::Ship);
+                if (shipType != IconType::Jetpack) ship->updatePlayerFrame(SDI_GET_VALUE(int64_t, "ship", 1), IconType::Ship);
                 else ship->updatePlayerFrame(SDI_GET_VALUE(int64_t, "jetpack", 1), IconType::Jetpack);
             }
             ship->setColor(GM->colorForIdx(SDI_GET_VALUE(int64_t, "color1", 0)));
