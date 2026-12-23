@@ -1,5 +1,5 @@
 # Todos:
-- dunno
+- globed support ig
 - i guess compat with custom gamemode colors
 - or chroma icons
 
